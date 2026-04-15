@@ -1,0 +1,42 @@
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity ex_mem_reg is
+    port(
+        clk, rst, clr : in  std_logic;
+        alu_i, rs2_i  : in  std_logic_vector(31 downto 0);
+        ins_i         : in  std_logic_vector(31 downto 0);
+        rd_i          : in  std_logic_vector(4 downto 0);
+        alu_o, rs2_o  : out std_logic_vector(31 downto 0);
+        ins_o         : out std_logic_vector(31 downto 0);
+        rd_o          : out std_logic_vector(4 downto 0)
+    );
+end ex_mem_reg;
+
+architecture structure of ex_mem_reg is
+begin
+    
+    process(clk, rst)
+    begin
+        if rst = '1' then
+            alu_o <= (others => '0');
+            rs2_o <= (others => '0');
+            ins_o <= (others => '0');
+            rd_o  <= (others => '0');
+
+        elsif rising_edge(clk) then
+            if clr = '1' then
+                alu_o <= (others => '0');
+                rs2_o <= (others => '0');
+                ins_o <= (others => '0');
+                rd_o  <= (others => '0');
+            else
+                alu_o <= alu_i;
+                rs2_o <= rs2_i;
+                ins_o <= ins_i;
+                rd_o  <= rd_i;
+            end if;
+        end if;
+    end process;
+
+end structure;

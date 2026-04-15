@@ -1,0 +1,34 @@
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity immediate is
+    port(
+        instr : in  std_logic_vector(31 downto 0);
+        imm   : out std_logic_vector(31 downto 0)
+    );
+end immediate;
+
+architecture structured of immediate is
+    signal op   : std_logic_vector(6 downto 0);
+    signal immI, immS, immB, immU, immJ : std_logic_vector(31 downto 0);
+begin
+    op <= instr(6 downto 0);
+
+    immI <= (31 downto 12 => instr(31)) & instr(31 downto 20);
+    
+    immS <= (31 downto 12 => instr(31)) & instr(31 downto 25) & instr(11 downto 7);
+    
+    immB <= (31 downto 13 => instr(31)) & instr(31) & instr(7) & instr(30 downto 25) & instr(11 downto 8) & '0';
+            
+    immU <= instr(31 downto 12) & x"000";
+    
+    immJ <= (31 downto 21 => instr(31)) & instr(31) & instr(19 downto 12) & instr(20) & instr(30 downto 21) & '0';
+
+    with op select
+        imm <= immI   when "0010011" | "0000011" | "1100111",
+               immS   when "0100011",
+               immB   when "1100011",
+               immU   when "0110111" | "0010111",
+               immJ   when "1101111",
+               (others => '0') when others;
+end structured;

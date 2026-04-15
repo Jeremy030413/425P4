@@ -1,0 +1,33 @@
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity registers is
+    port(
+        clk          : in  std_logic;
+        write_enable : in  std_logic;
+        addr1, addr2 : in  std_logic_vector(4 downto 0);
+        write_addr   : in  std_logic_vector(4 downto 0);
+        write_data   : in  std_logic_vector(31 downto 0);
+        read1, read2 : out std_logic_vector(31 downto 0)
+    );
+end registers;
+
+architecture structure of registers is
+    type memory_array is array (0 to 31) of std_logic_vector(31 downto 0);
+    signal registers : memory_array := (others => (others => '0'));
+begin
+
+    process(clk)
+    begin
+        if rising_edge(clk) then
+            if write_enable = '1' and write_addr /= "00000" then
+                registers(to_integer(unsigned(write_addr))) <= write_data;
+            end if;
+        end if;
+    end process;
+
+    read1 <= (others => '0') when addr1 = "00000" else registers(to_integer(unsigned(addr1)));
+    read2 <= (others => '0') when addr2 = "00000" else registers(to_integer(unsigned(addr2)));
+
+end structure;

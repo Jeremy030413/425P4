@@ -1,0 +1,52 @@
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity alu is
+    port(
+        num1       : in  std_logic_vector(31 downto 0);
+        num2       : in  std_logic_vector(31 downto 0);
+        alu_choice : in  std_logic_vector(3 downto 0);
+        result     : out std_logic_vector(31 downto 0);
+        zero       : out std_logic
+    );
+end alu;
+
+architecture rtl of alu is
+    signal temp : std_logic_vector(31 downto 0);
+begin
+
+    process(num1, num2, alu_choice)
+        variable n1  : signed(31 downto 0);
+        variable n2  : signed(31 downto 0);
+        variable shift : integer range 0 to 31;
+    begin
+        n1  := signed(num1);
+        n2  := signed(num2);
+        shift := to_integer(unsigned(num2(4 downto 0)));
+
+        case alu_choice is
+            when "0000" => temp <= std_logic_vector(n1 + n2);
+
+            when "0001" => temp <= std_logic_vector(n1 - n2);
+
+            when "0010" => temp <= num1 and num2;
+            when "0011" => temp <= num1 or num2;
+            when "0100" => temp <= num1 xor num2;
+
+            when "0101" => temp <= std_logic_vector(shift_left(unsigned(num1), shift));
+            when "0110" => temp <= std_logic_vector(shift_right(unsigned(num1), shift));
+            when "0111" => temp <= std_logic_vector(shift_right(signed(num1), shift));
+
+            when "1000" => if n1 < n2 then temp <= x"00000001"; else temp <= (others => '0'); end if;         
+            when "1001" => if unsigned(num1) < unsigned(num2) then temp <= x"00000001"; else temp <= (others => '0'); end if;
+            when "1010" => temp <= std_logic_vector(n1 * n2)(31 downto 0);
+
+            when others => temp <= (others => '0');
+        end case;
+    end process;
+
+    result <= temp;
+    zero   <= '1' when temp = x"00000000" else '0';
+
+end rtl;
